@@ -72,7 +72,7 @@ $$W^{new}=\left(\sum_{i=1}^n y_i m_i^T\right)\left(\sum_{i=1}^n S_i\right)^{-1}.
 
 Затем пересчитываем дисперсию шума:
 
-$$\sigma_{new}^2=\frac{1}{nd}\sum_{i=1}^n\left(\|y_i\|^2-2m_i^T(W^{new})^Ty_i+\operatorname{tr}\left((W^{new})^TW^{new}S_i\right)\right).$$
+$$\sigma_{new}^2=\frac{1}{nd}\sum_{i=1}^n\left(\|y_i\|^2-2m_i^T(W^{new})^Ty_i+\operatorname{tr}\left((W^{new})^TW^{new}S_i\right)\right)$$
 
 По смыслу $W$ обновляется так, чтобы лучше восстанавливать исходные объекты из скрытых признаков, а $\sigma^2$ показывает, сколько вариации остается необъясненной моделью.
 
