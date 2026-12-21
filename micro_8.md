@@ -10,7 +10,7 @@
 **Автокодировщик (AE)** - нейронка, которая сначала сжимает объект $x$ в скрытое представление $z$, а после пытается восстановить исходный объект:
 
 $$
-z=f_\phi(x),\qquad \hat{x}=g_\theta(z).
+z=f_\phi(x),\qquad \hat{x}=g_\theta(z)
 $$
 
 Первая часть encoder, вторая - decoder, а скрытое представление между ними - bottleneck. Обычно размерность $z$ меньше размерности $x$, чтобы сеть училась выделять важные признаки, а не просто копировать вход.
@@ -20,14 +20,14 @@ $$
 **Вариационный автокодировщик (VAE)** отличается тем, что encoder выдает не один конкретный вектор, а параметры распределения скрытой переменной:
 
 $$
-q_\phi(z\mid x)=\mathcal N(\mu_\phi(x),\mathrm{diag}(s_\phi^2(x))).
+q_\phi(z\mid x)=\mathcal N(\mu_\phi(x),\mathrm{diag}(s_\phi^2(x)))
 $$
 
 Из этого распределения получаем $z$ через reparameterization trick:
 
 $$
 z=\mu_\phi(x)+s_\phi(x)\odot\varepsilon,
-\qquad \varepsilon\sim\mathcal N(0,I).
+\qquad \varepsilon\sim\mathcal N(0,I)
 $$
 
 Это позволяет обучать модель градиентными методами, несмотря на случайность $z$.
@@ -38,24 +38,24 @@ $$
 
 $$
 \mathcal L(x)=-\mathbb E_{q_\phi(z\mid x)}[\log p_\theta(x\mid z)]
-+D_{KL}(q_\phi(z\mid x)\Vert p(z)).
++D_{KL}(q_\phi(z\mid x)\Vert p(z))
 $$
 
-Первое слагаемое отвечает за качество восстановления, второе - за регуляризацию скрытого пространства.
+Первое слагаемое отвечает за качество восстановления, второе - за регуляризацию скрытого пространства
 
 ## 1. Про совпадение reconstruction loss  с MSE
 
 Пусть $x\in\mathbb R^D$. Пусть условное распределение выхода декодера при заданном $z$ является нормальным:
 
 $$
-p_\theta(x\mid z)=\mathcal N(g_\theta(z),\sigma^2 I_D).
+p_\theta(x\mid z)=\mathcal N(g_\theta(z),\sigma^2 I_D)
 $$
 
 То есть декодер предсказывает среднее $\hat{x}=g_\theta(z)$, а дисперсия фиксирована и одинакова для всех координат. Тогда
 
 $$
 p_\theta(x\mid z)=(2\pi\sigma^2)^{-D/2}
-\exp\left(-\frac{\lVert x-g_\theta(z)\rVert^2}{2\sigma^2}\right).
+\exp\left(-\frac{\lVert x-g_\theta(z)\rVert^2}{2\sigma^2}\right)
 $$
 
 Берем отрицательный логарифм:
@@ -63,20 +63,20 @@ $$
 $$
 -\log p_\theta(x\mid z)=
 \frac{D}{2}\log(2\pi\sigma^2)
-+\frac{1}{2\sigma^2}\lVert x-g_\theta(z)\rVert^2.
++\frac{1}{2\sigma^2}\lVert x-g_\theta(z)\rVert^2
 $$
 
 Первое слагаемое - константа, а второе пропорционально MSE:
 
 $$
-\mathrm{MSE}(x,\hat{x})=\frac{1}{D}\lVert x-\hat{x}\rVert^2.
+\mathrm{MSE}(x,\hat{x})=\frac{1}{D}\lVert x-\hat{x}\rVert^2
 $$
 
 Поэтому reconstruction loss имеет вид
 
 $$
 \mathcal L_{rec}=C+\frac{D}{2\sigma^2}
-\mathbb E_{q_\phi(z\mid x)}[\mathrm{MSE}(x,g_\theta(z))].
+\mathbb E_{q_\phi(z\mid x)}[\mathrm{MSE}(x,g_\theta(z))]
 $$
 
 Если взять $\sigma^2=D/2$ и отбросить константу, получим ровно ожидаемый MSE. 
@@ -88,7 +88,7 @@ $$
 
 $$
 z=\mu_\phi(x)+s_\phi(x)\odot\varepsilon,
-\qquad \varepsilon\sim\mathcal N(0,I).
+\qquad \varepsilon\sim\mathcal N(0,I)
 $$
 
 Если мы хотим получить MSE именно в том виде, в котором
@@ -96,13 +96,13 @@ $$
 ограничение на стандартное отклонение в bottleneck:
 
 $$
-s_\phi(x)\to0.
+s_\phi(x)\to0
 $$
 
 Тогда случайная составляющая исчезает и
 
 $$
-z\to\mu_\phi(x).
+z\to\mu_\phi(x)
 $$
 
 При этом reconstruction loss с точностью до константы
@@ -110,7 +110,7 @@ $$
 
 $$
 \mathcal L_{rec}\to
-\mathrm{MSE}(x,g_\theta(\mu_\phi(x))).
+\mathrm{MSE}(x,g_\theta(\mu_\phi(x)))
 $$
 
 Но если нам достаточно ожидаемого MSE, делать bottleneck
@@ -119,7 +119,7 @@ $$
 с фиксированной изотропной ковариацией (дисперсия одинакова для всех координат, а ковариации между ними равны нулю).
 
 Тут еще важно, что при стремлении стандартного отклонения в bottleneck к нулю KL-дивергенция относительно стандартного нормального prior стремится к бесконечности.
-Поэтому такой переход является формальным и не означает, что полная функция потерь VAE превращается в MSE.
+Поэтому такой переход является формальным и не означает, что полная функция потерь VAE превращается в MSE
 
 ## 2. Примеры современных моделей
 
@@ -129,7 +129,7 @@ VAE здесь используется как отдельный модуль �
 
 По сравнению с обычным автокодировщиком здесь используется пространственное скрытое представление и дополнительные perceptual и adversarial losses, чтобы лучше сохранять визуальное качество. Генерацией по тексту занимается не VAE сам по себе, а диффузионка.
 
-Источник: [Stable Diffusion — Hugging Face](https://huggingface.co/blog/stable_diffusion), [Latent Diffusion Models](https://arxiv.org/abs/2112.10752).
+Источник: [Stable Diffusion — Hugging Face](https://huggingface.co/blog/stable_diffusion), [Latent Diffusion Models](https://arxiv.org/abs/2112.10752)
 
 ### EnCodec (2022)
 
@@ -137,5 +137,5 @@ VAE здесь используется как отдельный модуль �
 
 Это позволяет хранить и передавать аудио компактнее. При обучении используются также perceptual и adversarial losses, чтобы восстановленный звук был естественным, а не просто близким к исходному по значениям сигнала.
 
-Источник: [EnCodec — официальная документация](https://facebookresearch.github.io/audiocraft/docs/ENCODEC.html).
+Источник: [EnCodec — официальная документация](https://facebookresearch.github.io/audiocraft/docs/ENCODEC.html)
 
