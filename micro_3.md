@@ -26,7 +26,8 @@
 **Борелевская сигма-алгебра** — наименьшая сигма-алгебра на числовой прямой, содержащая все полуинтервалы $(a,b]$
 
 $$
-\mathcal B(\mathbb R)=\sigma(\{(a,b]:a<b,\ a,b\in\mathbb R\})
+\mathcal{B}(\mathbb{R})=
+\sigma(\lbrace (a,b]: a<b,\ a,b\in\mathbb{R}\rbrace)
 $$
 
 $\sigma(\mathcal C)$ — наименьшая сигма-алгебра, содержащая класс множеств $\mathcal C$.
